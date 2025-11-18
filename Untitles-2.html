@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>Wedding Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #ffe6f2; font-family: 'Prompt', sans-serif; }
+        .hidden { display: none; }
+        .menu-btn { background: white; padding: 10px 20px; border-radius: 20px; border: 1px solid #ff8cc7; }
+        .menu-btn:hover { background: #ffb6d9; color: white; }
+        .box { background: #ffeaf5; padding: 25px; border-radius: 20px; }
+        table th { background: #ffb6d9; color: white; }
+    </style>
+</head>
+<body>
+
+<!-- หน้าเมนูหลัก -->
+<div id="page-home" class="container text-center mt-5">
+    <div class="box">
+        <h2>💒 Wedding Management System</h2>
+        <p>ระบบจัดการงานแต่งงานออนไลน์</p>
+        <div class="mt-4 d-flex justify-content-center gap-3 flex-wrap">
+            <button class="menu-btn" onclick="showPage('page-customer')">🧑 ลูกค้า</button>
+            <button class="menu-btn" onclick="showPage('page-event')">🎉 ประเภทงาน/ธีม</button>
+            <button class="menu-btn" onclick="showPage('page-booking')">🧾 การจอง</button>
+            <button class="menu-btn" onclick="showPage('page-payment')">💳 การชำระเงิน</button>
+            <button class="menu-btn" onclick="showPage('page-employee')">👷 พนักงาน</button>
+        </div>
+    </div>
+</div>
+
+<!-- หน้า 1 : ลูกค้า -->
+<div id="page-customer" class="container hidden mt-4">
+    <h2 class="text-center">👩 รายชื่อลูกค้า</h2>
+    <div class="box mt-3">
+        <form id="customer-form" class="mb-3">
+            <div class="row g-2 mb-2">
+                <div class="col-md-2"><input type="text" class="form-control" placeholder="รหัสลูกค้า" id="cus-id"></div>
+                <div class="col-md-2"><input type="text" class="form-control" placeholder="ชื่อจริง" id="cus-firstname"></div>
+                <div class="col-md-2"><input type="text" class="form-control" placeholder="นามสกุล" id="cus-lastname"></div>
+                <div class="col-md-2"><input type="email" class="form-control" placeholder="Email" id="cus-email"></div>
+                <div class="col-md-2"><input type="text" class="form-control" placeholder="เบอร์โทร" id="cus-phone"></div>
+                <div class="col-md-2"><input type="text" class="form-control" placeholder="ที่อยู่" id="cus-address"></div>
+            </div>
+            <div class="text-end mb-3">
+                <button type="button" class="btn btn-primary" onclick="addCustomer()">เพิ่มลูกค้า</button>
+            </div>
+        </form>
+        <table class="table table-bordered text-center">
+            <thead>
+                <tr><th>ID</th><th>ชื่อ</th><th>นามสกุล</th><th>Email</th><th>เบอร์โทร</th><th>ที่อยู่</th><th>จัดการ</th></tr>
+            </thead>
+            <tbody id="customer-table"></tbody>
+        </table>
+    </div>
+    <div class="text-center mt-3">
+        <button class="btn btn-secondary" onclick="showPage('page-home')">⬅️ กลับหน้าหลัก</button>
+    </div>
+</div>
+
+<!-- หน้า 2 : ประเภทงาน/ธีม -->
+<div id="page-event" class="container hidden mt-4">
+    <h2 class="text-center">🎉 ประเภทงาน / ธีม</h2>
+    <div class="box mt-3">
+        <form id="event-form" class="mb-3">
+            <div class="row g-2 mb-2">
+                <div class="col-md-2"><input type="text" class="form-control" placeholder="รหัสงาน" id="event-id"></div>
+                <div class="col-md-2"><input type="text" class="form-control" placeholder="รหัสลูกค้า" id="event-customer-id"></div>
+                <div class="col-md-2"><input type="text" class="form-control" placeholder="รหัสสถานที่" id="event-venue-id"></div>
+                <div class="col-md-2"><input type="text" class="form-control" placeholder="คำอธิบายงาน" id="event-desc"></div>
+                <div class="col-md-2"><input type="text" class="form-control" placeholder="ราคากลาง(บาท)" id="event-price"></div>
+            </div>
+            <div class="text-end mb-3">
+                <button type="button" class="btn btn-primary" onclick="addEvent()">เพิ่มประเภทงาน</button>
+            </div>
+        </form>
+        <table class="table table-bordered text-center">
+            <thead>
+                <tr><th>รหัสงาน</th><th>รหัสลูกค้า</th><th>รหัสสถานที่</th><th>คำอธิบายงาน</th><th>ราคา</th><th>จัดการ</th></tr>
+            </thead>
+            <tbody id="event-table"></tbody>
+        </table>
+    </div>
+    <div class="text-center mt-3">
+        <button class="btn btn-secondary" onclick="showPage('page-home')">⬅️ กลับหน้าหลัก</button>
+    </div>
+</div>
+
+<!-- หน้า 3 : การจอง -->
+<div id="page-booking" class="container hidden mt-4">
+    <h2 class="text-center">🧾 รายการการจองทั้งหมด</h2>
+    <div class="box mt-3">
+        <div class="text-end mb-3">
+            <button class="btn btn-primary" onclick="showPage('page-booking-add')">+ เพิ่มรายการจองใหม่</button>
+        </div>
+        <table class="table table-bordered text-center">
+            <thead>
+                <tr><th>ID</th><th>ลูกค้า</th><th>สถานที่</th><th>ประเภทงาน</th><th>วันที่จอง</th><th>ราคา</th><th>สถานะ</th><th>ดำเนินการ</th></tr>
+            </thead>
+            <tbody id="booking-table"></tbody>
+        </table>
+    </div>
+    <div class="text-center mt-3">
+        <button class="btn btn-secondary" onclick="showPage('page-home')">⬅️ กลับหน้าหลัก</button>
+    </div>
+</div>
+
+<!-- หน้า 4 : เพิ่มการจอง -->
+<div id="page-booking-add" class="container hidden mt-4">
+    <h2 class="text-center">➕ เพิ่มรายการจองใหม่</h2>
+    <div class="box mt-3">
+        <form id="booking-form">
+            <label>ลูกค้า:</label>
+            <select class="form-select mb-3" id="booking-customer">
+                <option value="">-- เลือกลูกค้า --</option>
+            </select>
+
+            <label>สถานที่จัดงาน:</label>
+            <select class="form-select mb-3" id="booking-venue">
+                <option value="">-- เลือกสถานที่ --</option>
+                <option>The Glass House Pattaya</option>
+                <option>Renaissance Bangkok</option>
+            </select>
+
+            <label>ประเภทงาน:</label>
+            <select class="form-select mb-3" id="booking-type">
+                <option value="">-- เลือกประเภทงาน --</option>
+                <option>Wedding</option>
+                <option>Party</option>
+            </select>
+
+            <label>วันที่จอง:</label>
+            <input type="date" class="form-control mb-3" id="booking-date">
+
+            <label>สถานะการจอง:</label>
+            <select class="form-select mb-4" id="booking-status">
+                <option value="Pending">Pending</option>
+                <option value="Confirmed">Confirmed</option>
+            </select>
+
+            <div class="d-flex justify-content-between">
+                <button type="button" class="btn btn-secondary" onclick="showPage('page-booking')">ยกเลิก/กลับไป</button>
+                <button type="button" class="btn btn-primary" onclick="addBooking()">เพิ่มรายการจอง</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- หน้า 5 : การชำระเงิน -->
+<div id="page-payment" class="container hidden mt-4">
+    <h2 class="text-center">💳 ข้อมูลการชำระเงิน</h2>
+    <div class="box mt-3">
+        <form id="payment-form" class="mb-3">
+            <div class="row g-2 mb-2">
+                <div class="col-md-2"><input type="text" class="form-control" placeholder="รหัสชำระ" id="pay-id"></div>
+                <div class="col-md-2"><input type="text" class="form-control" placeholder="รหัสจอง" id="pay-booking-id"></div>
+                <div class="col-md-2"><input type="text" class="form-control" placeholder="ลูกค้า" id="pay-customer"></div>
+                <div class="col-md-2"><input type="text" class="form-control" placeholder="สถานที่" id="pay-venue"></div>
+                <div class="col-md-2"><input type="text" class="form-control" placeholder="ยอดเงิน" id="pay-amount"></div>
+                <div class="col-md-2">
+                    <select class="form-select" id="pay-method">
+                        <option value="">-- วิธีชำระ --</option>
+                        <option>Cash</option>
+                        <option>Credit Card</option>
+                        <option>Bank Transfer</option>
+                    </select>
+                </div>
+            </div>
+            <div class="text-end mb-3">
+                <button type="button" class="btn btn-primary" onclick="addPayment()">บันทึก</button>
+            </div>
+        </form>
+
+        <table class="table table-bordered text-center">
+            <thead>
+                <tr>
+                    <th>รหัสชำระ</th><th>รหัสจอง</th><th>ลูกค้า</th><th>สถานที่</th><th>ยอดเงิน</th><th>วิธีชำระ</th><th>จัดการ</th>
+                </tr>
+            </thead>
+            <tbody id="payment-table"></tbody>
+        </table>
+    </div>
+    <div class="text-center mt-3">
+        <button class="btn btn-secondary" onclick="showPage('page-home')">⬅️ กลับหน้าหลัก</button>
+    </div>
+</div>
+
+<!-- หน้า 6 : พนักงาน -->
+<div id="page-employee" class="container hidden mt-4">
+    <h2 class="text-center">👷 ระบบจัดการพนักงาน</h2>
+    <div class="box mt-3">
+        <form id="employee-form" class="mb-3">
+            <div class="row g-2 mb-2">
+                <div class="col-md-3"><input type="text" class="form-control" placeholder="ชื่อพนักงาน" id="emp-name"></div>
+                <div class="col-md-3"><input type="text" class="form-control" placeholder="ตำแหน่ง" id="emp-role"></div>
+                <div class="col-md-3"><input type="email" class="form-control" placeholder="Email" id="emp-email"></div>
+                <div class="col-md-3"><input type="text" class="form-control" placeholder="เบอร์โทร" id="emp-phone"></div>
+            </div>
+            <div class="text-end mb-3">
+                <button type="button" class="btn btn-primary" onclick="addEmployee()">เพิ่มพนักงาน</button>
+            </div>
+        </form>
+
+        <table class="table table-bordered text-center">
+            <thead>
+                <tr><th>ID</th><th>ชื่อ</th><th>ตำแหน่ง</th><th>Email</th><th>เบอร์โทร</th><th>จัดการ</th></tr>
+            </thead>
+            <tbody id="employee-table"></tbody>
+        </table>
+    </div>
+    <div class="text-center mt-3">
+        <button class="btn btn-secondary" onclick="showPage('page-home')">⬅️ กลับหน้าหลัก</button>
+    </div>
+</div>
+
+<script>
+// ====== LocalStorage ======
+function saveToLocal(key,data){ localStorage.setItem(key,JSON.stringify(data)); }
+function loadFromLocal(key){ return JSON.parse(localStorage.getItem(key)||"[]"); }
+
+// ====== หน้า ======
+function showPage(pageId){
+    ["page-home","page-customer","page-event","page-booking","page-booking-add","page-payment","page-employee"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+    document.getElementById(pageId).classList.remove("hidden");
+    window.scrollTo(0,0);
+}
+
+// ====== ลูกค้า ======
+let customers = loadFromLocal("customers");
+let editingCustomerId = null;
+
+function renderCustomers(){
+    let table = document.getElementById("customer-table"); table.innerHTML="";
+    customers.forEach(c=>{
+        let tr=document.createElement("tr");
+        tr.innerHTML=`<td>${c.id}</td><td>${c.firstname}</td><td>${c.lastname}</td><td>${c.email}</td><td>${c.phone}</td><td>${c.address}</td>
+        <td><button class="btn btn-warning btn-sm" onclick="editCustomer('${c.id}')">✏</button> 
+        <button class="btn btn-danger btn-sm" onclick="deleteCustomer('${c.id}')">🗑</button></td>`;
+        table.appendChild(tr);
+    });
+    updateBookingCustomerOptions();
+}
+
+function addCustomer(){
+    let id=document.getElementById('cus-id').value;
+    let fn=document.getElementById('cus-firstname').value;
+    let ln=document.getElementById('cus-lastname').value;
+    let email=document.getElementById('cus-email').value;
+    let phone=document.getElementById('cus-phone').value;
+    let addr=document.getElementById('cus-address').value;
+    if(!id||!fn||!ln||!email||!phone||!addr){ alert("กรุณากรอกข้อมูลให้ครบทุกช่อง"); return; }
+    if(editingCustomerId){
+        let idx=customers.findIndex(c=>c.id===editingCustomerId);
+        customers[idx]={id:id,firstname:fn,lastname:ln,email:email,phone:phone,address:addr};
+        editingCustomerId=null;
+    } else { customers.push({id:id,firstname:fn,lastname:ln,email:email,phone:phone,address:addr}); }
+    saveToLocal("customers",customers); renderCustomers(); document.getElementById("customer-form").reset();
+}
+
+function editCustomer(id){
+    let c=customers.find(c=>c.id===id);
+    document.getElementById('cus-id').value=c.id;
+    document.getElementById('cus-firstname').value=c.firstname;
+    document.getElementById('cus-lastname').value=c.lastname;
+    document.getElementById('cus-email').value=c.email;
+    document.getElementById('cus-phone').value=c.phone;
+    document.getElementById('cus-address').value=c.address;
+    editingCustomerId=id;
+}
+
+function deleteCustomer(id){
+    if(confirm("ต้องการลบลูกค้าคนนี้หรือไม่?")){
+        customers=customers.filter(c=>c.id!==id);
+        saveToLocal("customers",customers); renderCustomers();
+    }
+}
+
+// ====== ประเภทงาน / Event ======
+let events = loadFromLocal("events");
+let editingEventId = null;
+
+function renderEvents(){
+    let table=document.getElementById("event-table"); table.innerHTML="";
+    events.forEach(e=>{
+        let tr=document.createElement("tr");
+        tr.innerHTML=`<td>${e.id}</td><td>${e.customerId}</td><td>${e.venueId}</td><td>${e.desc}</td><td>${e.price}</td>
+        <td><button class="btn btn-warning btn-sm" onclick="editEvent('${e.id}')">✏</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteEvent('${e.id}')">🗑</button></td>`;
+        table.appendChild(tr);
+    });
+}
+
+function addEvent(){
+    let id=document.getElementById('event-id').value;
+    let cust=document.getElementById('event-customer-id').value;
+    let venue=document.getElementById('event-venue-id').value;
+    let desc=document.getElementById('event-desc').value;
+    let price=document.getElementById('event-price').value;
+    if(!id||!cust||!venue||!desc||!price){ alert("กรุณากรอกข้อมูลให้ครบทุกช่อง"); return; }
+    if(editingEventId){
+        let idx=events.findIndex(ev=>ev.id===editingEventId);
+        events[idx]={id:id,customerId:cust,venueId:venue,desc:desc,price:price};
+        editingEventId=null;
+    } else { events.push({id:id,customerId:cust,venueId:venue,desc:desc,price:price}); }
+    saveToLocal("events",events); renderEvents(); document.getElementById("event-form").reset();
+}
+
+function editEvent(id){
+    let e=events.find(ev=>ev.id===id);
+    document.getElementById('event-id').value=e.id;
+    document.getElementById('event-customer-id').value=e.customerId;
+    document.getElementById('event-venue-id').value=e.venueId;
+    document.getElementById('event-desc').value=e.desc;
+    document.getElementById('event-price').value=e.price;
+    editingEventId=id;
+}
+
+function deleteEvent(id){
+    if(confirm("ต้องการลบประเภทงานนี้หรือไม่?")){
+        events=events.filter(e=>e.id!==id);
+        saveToLocal("events",events); renderEvents();
+    }
+}
+
+// ====== การจอง ======
+let bookings = loadFromLocal("bookings");
+let editingBookingId = null;
+
+function renderBookings(){
+    let table = document.getElementById("booking-table"); table.innerHTML="";
+    bookings.forEach(b=>{
+        let tr=document.createElement("tr");
+        tr.innerHTML=`<td>${b.id}</td><td>${b.customer}</td><td>${b.venue}</td><td>${b.type}</td>
+        <td>${b.date}</td><td>${b.price}</td>
+        <td class="${b.status==='Confirmed'?'text-success':'text-warning'}">${b.status}</td>
+        <td><button class="btn btn-warning btn-sm" onclick="editBooking('${b.id}')">✏</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteBooking('${b.id}')">🗑</button></td>`;
+        table.appendChild(tr);
+    });
+}
+
+function updateBookingCustomerOptions(){
+    let sel=document.getElementById("booking-customer"); sel.innerHTML='<option value="">-- เลือกลูกค้า --</option>';
+    customers.forEach(c=>{ sel.innerHTML+=`<option>${c.firstname} ${c.lastname}</option>`; });
+}
+
+function addBooking(){
+    let c=document.getElementById('booking-customer').value;
+    let v=document.getElementById('booking-venue').value;
+    let t=document.getElementById('booking-type').value;
+    let d=document.getElementById('booking-date').value;
+    let s=document.getElementById('booking-status').value;
+    if(!c||!v||!t||!d||!s){ alert("กรุณากรอกข้อมูลให้ครบทุกช่อง"); return; }
+    let price=t==="Wedding"?"65,000":"350,000";
+    if(editingBookingId){
+        let idx=bookings.findIndex(b=>b.id===editingBookingId);
+        bookings[idx]={id:editingBookingId,customer:c,venue:v,type:t,date:d,status:s,price:price};
+        editingBookingId=null;
+    } else { let id="b"+Math.floor(Math.random()*10000); bookings.push({id:id,customer:c,venue:v,type:t,date:d,status:s,price:price}); }
+    saveToLocal("bookings",bookings); renderBookings(); showPage('page-booking'); document.getElementById('booking-form').reset();
+}
+
+function editBooking(id){
+    let b=bookings.find(b=>b.id===id);
+    document.getElementById('booking-customer').value=b.customer;
+    document.getElementById('booking-venue').value=b.venue;
+    document.getElementById('booking-type').value=b.type;
+    document.getElementById('booking-date').value=b.date;
+    document.getElementById('booking-status').value=b.status;
+    editingBookingId=id; showPage('page-booking-add');
+}
+
+function deleteBooking(id){
+    if(confirm("ต้องการลบรายการนี้หรือไม่?")){
+        bookings=bookings.filter(b=>b.id!==id);
+        saveToLocal("bookings",bookings); renderBookings();
+    }
+}
+
+// ====== พนักงาน ======
+let employees = loadFromLocal("employees");
+let editingEmpId = null;
+
+function renderEmployees(){
+    let table=document.getElementById('employee-table'); table.innerHTML="";
+    employees.forEach(e=>{
+        let tr=document.createElement("tr");
+        tr.innerHTML=`<td>${e.id}</td><td>${e.name}</td><td>${e.role}</td><td>${e.email}</td><td>${e.phone}</td>
+        <td><button class="btn btn-warning btn-sm" onclick="editEmployee('${e.id}')">✏</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteEmployee('${e.id}')">🗑</button></td>`;
+        table.appendChild(tr);
+    });
+}
+
+function addEmployee(){
+    let n=document.getElementById('emp-name').value;
+    let r=document.getElementById('emp-role').value;
+    let e=document.getElementById('emp-email').value;
+    let p=document.getElementById('emp-phone').value;
+    if(!n||!r||!e||!p){ alert("กรุณากรอกข้อมูลให้ครบ"); return; }
+    if(editingEmpId){
+        let idx=employees.findIndex(emp=>emp.id===editingEmpId);
+        employees[idx]={id:editingEmpId,name:n,role:r,email:e,phone:p}; editingEmpId=null;
+    } else { let id="emp"+Math.floor(Math.random()*10000); employees.push({id:id,name:n,role:r,email:e,phone:p}); }
+    saveToLocal("employees",employees); renderEmployees(); document.getElementById('employee-form').reset();
+}
+
+function editEmployee(id){
+    let emp=employees.find(e=>e.id===id);
+    document.getElementById('emp-name').value=emp.name;
+    document.getElementById('emp-role').value=emp.role;
+    document.getElementById('emp-email').value=emp.email;
+    document.getElementById('emp-phone').value=emp.phone;
+    editingEmpId=id;
+}
+
+function deleteEmployee(id){
+    if(confirm("ต้องการลบพนักงานนี้หรือไม่?")){
+        employees=employees.filter(e=>e.id!==id); saveToLocal("employees",employees); renderEmployees();
+    }
+}
+
+// ====== การชำระเงิน ======
+let payments = loadFromLocal("payments");
+let editingPaymentId = null;
+
+function renderPayments() {
+    let table = document.getElementById("payment-table");
+    table.innerHTML = "";
+    payments.forEach(p => {
+        let tr = document.createElement("tr");
+        tr.innerHTML = `<td>${p.id}</td>
+                        <td>${p.bookingId}</td>
+                        <td>${p.customer}</td>
+                        <td>${p.venue}</td>
+                        <td>${p.amount}</td>
+                        <td>${p.method}</td>
+                        <td>
+                            <button class="btn btn-warning btn-sm" onclick="editPayment('${p.id}')">✏</button>
+                            <button class="btn btn-danger btn-sm" onclick="deletePayment('${p.id}')">🗑</button>
+                        </td>`;
+        table.appendChild(tr);
+    });
+}
+
+function addPayment(){
+    let id = document.getElementById('pay-id').value;
+    let bookingId = document.getElementById('pay-booking-id').value;
+    let customer = document.getElementById('pay-customer').value;
+    let venue = document.getElementById('pay-venue').value;
+    let amount = document.getElementById('pay-amount').value;
+    let method = document.getElementById('pay-method').value;
+
+    if(!id || !bookingId || !customer || !venue || !amount || !method){ 
+        alert("กรุณากรอกข้อมูลให้ครบทุกช่อง"); return; 
+    }
+
+    if(editingPaymentId){
+        let idx = payments.findIndex(p=>p.id === editingPaymentId);
+        payments[idx] = {id, bookingId, customer, venue, amount, method};
+        editingPaymentId = null;
+    } else {
+        payments.push({id, bookingId, customer, venue, amount, method});
+    }
+
+    saveToLocal("payments", payments);
+    renderPayments();
+    document.getElementById("payment-form").reset();
+}
+
+function editPayment(id){
+    let p = payments.find(p=>p.id===id);
+    document.getElementById('pay-id').value = p.id;
+    document.getElementById('pay-booking-id').value = p.bookingId;
+    document.getElementById('pay-customer').value = p.customer;
+    document.getElementById('pay-venue').value = p.venue;
+    document.getElementById('pay-amount').value = p.amount;
+    document.getElementById('pay-method').value = p.method;
+    editingPaymentId = id;
+}
+
+function deletePayment(id){
+    if(confirm("ต้องการลบข้อมูลการชำระเงินนี้หรือไม่?")){
+        payments = payments.filter(p=>p.id!==id);
+        saveToLocal("payments", payments);
+        renderPayments();
+    }
+}
+
+// ====== เริ่มต้น ======
+renderCustomers(); 
+renderBookings(); 
+renderEmployees(); 
+renderEvents(); 
+renderPayments();
+updateBookingCustomerOptions();
+</script>
+
+</body>
+</html>
